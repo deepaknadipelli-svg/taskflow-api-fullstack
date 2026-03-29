@@ -1,0 +1,31 @@
+
+<!DOCTYPE html>
+<html>
+<head><link rel="stylesheet" href="styles.css"></head>
+<body>
+<div class="container">
+<h2>Login</h2>
+<input id="user" placeholder="Username"/>
+<input id="pass" type="password" placeholder="Password"/>
+<button onclick="login()">Login</button>
+<p onclick="goReg()">Register</p>
+</div>
+<script>
+function login(){
+ fetch('http://localhost:5000/api/v1/auth/login',{
+  method:'POST',
+  headers:{'Content-Type':'application/json'},
+  body:JSON.stringify({
+    username:user.value,password:pass.value
+  })
+ }).then(r=>r.json()).then(d=>{
+  if(d.token){
+    localStorage.setItem('token',d.token);
+    location='dashboard.html';
+  } else alert('Login failed');
+ });
+}
+function goReg(){location='register.html'}
+</script>
+</body>
+</html>

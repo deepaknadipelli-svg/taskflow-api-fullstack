@@ -1,0 +1,71 @@
+
+<!DOCTYPE html>
+<html>
+<head><link rel="stylesheet" href="styles.css"></head>
+<body>
+<div class="container">
+<h2>Dashboard</h2>
+<input id="task"/><button onclick="add()">Add</button>
+<button onclick="logout()">Logout</button>
+<ul id="list"></ul>
+</div>
+<script>
+if(!localStorage.getItem('token')) location='login.html';
+
+function headers(){
+ return {
+  'Content-Type':'application/json',
+  'Authorization':'Bearer '+localStorage.getItem('token')
+ };
+}
+
+function load(){
+ fetch('http://localhost:5000/api/v1/tasks',{headers:headers()})
+ .then(r=>r.json()).then(data=>{
+  list.innerHTML='';
+  data.forEach(t=>{
+    let li=document.createElement('li');
+    li.className='task';
+    li.innerHTML=`
+     <span>${t.title}</span>
+     <div>
+      <button onclick="edit(${t.id})">Edit</button>
+      <button onclick="del(${t.id})">Delete</button>
+     </div>`;
+    list.appendChild(li);
+  });
+ });
+}
+
+function add(){
+ if(!task.value) return alert("Empty");
+ fetch('http://localhost:5000/api/v1/tasks',{
+  method:'POST',headers:headers(),
+  body:JSON.stringify({title:task.value})
+ }).then(()=>{task.value=''; load();});
+}
+
+function edit(id){
+ let title=prompt("Edit task");
+ if(!title) return;
+ fetch('http://localhost:5000/api/v1/tasks/'+id,{
+  method:'PUT',headers:headers(),
+  body:JSON.stringify({title})
+ }).then(load);
+}
+
+function del(id){
+ fetch('http://localhost:5000/api/v1/tasks/'+id,{
+  method:'DELETE',headers:headers()
+ }).then(load);
+}
+
+function logout(){
+ localStorage.removeItem('token');
+ location='login.html';
+}
+
+load();
+</script>
+</body>
+</html>
